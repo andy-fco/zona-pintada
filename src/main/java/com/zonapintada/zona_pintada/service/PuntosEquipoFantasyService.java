@@ -14,6 +14,7 @@ import java.math.RoundingMode;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 @Service
 public class PuntosEquipoFantasyService {
@@ -86,6 +87,26 @@ public class PuntosEquipoFantasyService {
         for (PuntosEquipoSemana fila : resultadoRepository.calcularSemanasAbiertas(ids)) {
             if (fila.getSemanaId().equals(semanaId)) {
                 resultado.put(fila.getEquipoFantasyId(), redondear(fila.getPuntos()));
+            }
+        }
+
+        return resultado;
+    }
+
+    @Transactional(readOnly = true)
+    public Map<Integer, Integer> calcularSemanasAbiertasEnRango(
+            List<Integer> equipoFantasyIds,
+            Set<Integer> semanaIds) {
+
+        if (equipoFantasyIds.isEmpty() || semanaIds.isEmpty()) {
+            return Map.of();
+        }
+
+        Map<Integer, Integer> resultado = new HashMap<>();
+
+        for (PuntosEquipoSemana fila : resultadoRepository.calcularSemanasAbiertas(equipoFantasyIds)) {
+            if (semanaIds.contains(fila.getSemanaId())) {
+                resultado.merge(fila.getEquipoFantasyId(), redondear(fila.getPuntos()), Integer::sum);
             }
         }
 

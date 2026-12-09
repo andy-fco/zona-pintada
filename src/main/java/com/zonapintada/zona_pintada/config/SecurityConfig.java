@@ -127,6 +127,11 @@ public class SecurityConfig {
                                 "/api/equipos-fantasy"
                         ).hasRole("MANAGER")
 
+                        .requestMatchers(
+                                "/api/ligas-privadas",
+                                "/api/ligas-privadas/**"
+                        ).hasRole("MANAGER")
+
                         // Escritura de partidos y estadísticas: solo administrador.
                         .requestMatchers(
                                 HttpMethod.POST,
